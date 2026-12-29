@@ -1,15 +1,28 @@
 plugins {
-    id 'fabric-loom'
+    id 'fabric-loom' version '1.13.6'
     // Enables Loom's Kotlin metadata remapper for Cobblemon's reflective serializers.
-    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.kotlin.jvm' version '2.2.20'
 }
+group = 'com.cobbleascend'
+version = mod_version
 base { archivesName = 'AscensionWorlds' }
 loom {
-    mixin { useLegacyMixinAp = true }                 // the refmap, see ascensionlib/build.gradle
+    mixin { useLegacyMixinAp = true }                 // writes the refmap; a normal install cannot find the injections without it
     mods { register('ascensionworlds') { sourceSet sourceSets.main } }
 }
+// AscensionLib, as its own `gradlew publishLibrary` writes it: a `maven` folder beside this checkout, or -PascensionMaven=<folder>.
+def library = file(providers.gradleProperty('ascensionMaven').getOrElse('../maven'))
+if (!new File(library, "com/cobbleascend/ascensionlib/$ascensionlib_version").directory) {
+    throw new GradleException("AscensionLib $ascensionlib_version is not in $library. Run `gradlew publishLibrary` in the AscensionLib checkout beside this one.")
+}
+configurations { serverSimulatorRuntime }
 repositories {
+    mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
+    exclusiveContent {
+        forRepository { maven { url = library } }
+        filter { includeGroup 'com.cobbleascend'; includeGroup 'com.snobble' }
+    }
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -18,23 +31,32 @@ repositories {
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
     mappings loom.officialMojangMappings()
-    // The loader the live server runs; see ascensionlib/build.gradle for why it is not newer.
+    // The loader the live server runs; AscensionLib's build.gradle says why it is not newer.
     modImplementation 'net.fabricmc:fabric-loader:0.19.3'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
     modImplementation 'maven.modrinth:MdwFAVRL:GJ2a1b8O'
     compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.2.20'
     // AscensionLib and the two libraries nested in its jar. Never another feature mod: they talk through com.ascensionlib.feature.
-    implementation project(path: ':ascensionlib', configuration: 'namedElements')
-    implementation project(':domain')
-    implementation project(':store')
+    modImplementation "com.cobbleascend:ascensionlib:$ascensionlib_version"
+    implementation "com.cobbleascend:domain:$ascensionlib_version"
+    implementation "com.cobbleascend:store:$ascensionlib_version"
+    // Nested in the jars of AscensionLib and Cobblemon, which Loom leaves out: named for the development server only.
+    runtimeOnly 'com.snobble:snobble-stats:1.0.0'
+    modRuntimeOnly 'net.fabricmc:fabric-language-kotlin:1.13.6+kotlin.2.2.20'
+    runtimeOnly 'org.graalvm.js:js:22.3.0'
+    runtimeOnly 'org.mongodb:mongodb-driver-sync:4.10.2'
+    serverSimulatorRuntime 'com.ibm.icu:icu4j:71.1'                 // Minecraft calls it client-only, so runServer would miss it
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 test { useJUnitPlatform() }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
+tasks.named('runServer') { classpath += configurations.serverSimulatorRuntime }
 processResources {
     def modVersion = project.version
+    def libraryVersion = ascensionlib_version
     inputs.property 'version', modVersion
-    filesMatching('fabric.mod.json') { expand version: modVersion }
+    inputs.property 'library', libraryVersion
+    filesMatching('fabric.mod.json') { expand version: modVersion, library: libraryVersion }
 }

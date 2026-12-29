@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: AscensionWorlds
+
+      # Built from source: the library is not on a public Maven. Its main must have the version gradle.properties asks for.
+      - uses: actions/checkout@v7
+        with:
+          repository: SnobblemonRegions/AscensionLib
+          path: AscensionLib
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build AscensionLib
+        working-directory: AscensionLib
+        run: |
+          sh tools/fetch_libs.sh
+          sh gradlew --no-daemon publishLibrary --stacktrace
+
+      - name: Compile and test
+        working-directory: AscensionWorlds
+        run: sh gradlew --no-daemon build --stacktrace --warning-mode all
+
+      - name: Verify the built jar
+        working-directory: AscensionWorlds
+        run: python3 tools/verify_jar.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AscensionWorlds-jar
+          path: AscensionWorlds/build/libs/AscensionWorlds-*.jar
+          if-no-files-found: error
+          retention-days: 14
