@@ -3,8 +3,8 @@
   "hitbox": "player",
   "presets": [],
   "canDespawn": false,
-  "invulnerable": true,
-  "movable": true,
+  "isInvulnerable": true,
+  "isMovable": true,
   "ai": [],
   "battleConfiguration": {
     "canChallenge": false,

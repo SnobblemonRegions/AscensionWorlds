@@ -165,7 +165,7 @@ class ExpeditionDataTest {
             var venue = Expeditions.venue(expedition);
             for (var person : venue.people()) {
                 var npc = json("npcs/" + person.npcClass() + ".json");
-                assertTrue(npc.get("invulnerable").getAsBoolean());
+                assertTrue(npc.get("isInvulnerable").getAsBoolean());
                 assertTrue(npc.getAsJsonArray("names").size() > 0);
                 assertEquals(!person.friendly(), npc.getAsJsonObject("battleConfiguration").get("canChallenge").getAsBoolean(), person.npcClass());
                 if (!person.friendly()) for (int pick : new int[] {0, 1}) assertFalse(venue.shout(person, pick).isBlank());

@@ -297,7 +297,7 @@ def structure(name, biomes, start_height, **more):
 
 
 def npc(names, skill, party):
-    return {"resourceIdentifier": "cobblemon:standard", "hitbox": "player", "presets": [], "canDespawn": False, "invulnerable": True, "movable": True, "ai": [],
+    return {"resourceIdentifier": "cobblemon:standard", "hitbox": "player", "presets": [], "canDespawn": False, "isInvulnerable": True, "isMovable": True, "ai": [],
             "battleConfiguration": {"canChallenge": True, "simultaneousBattles": False, "healAfterwards": True}, "names": names, "skill": skill, "party": party}
 
 

@@ -163,6 +163,8 @@ public final class GarrisonRuntime {
 
         boolean atExpedition() { return venue != null; }
 
+        boolean atGate() { return lab.startsWith(com.cobbleascend.domain.v1.MeridianGate.EXPEDITION.id() + "|"); }
+
         /** The Pokemon that stands here as the boss, or null. */
         BossFight.Boss boss() { return person == null ? null : venue.boss(person); }
 
@@ -220,7 +222,7 @@ public final class GarrisonRuntime {
             var player = handler.player;
             ARRIVING.put(player.getUUID(), new Arrival(server.getTickCount(), player.getX(), player.getZ(), player.getYRot(), player.getXRot()));
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ARRIVING.remove(handler.player.getUUID()));
+        com.ascensionlib.Departures.onLeave((server, player) -> ARRIVING.remove(player.getUUID()));
     }
 
     // ------------------------------------------------------------------ markers to trainers
@@ -508,6 +510,7 @@ public final class GarrisonRuntime {
     }
 
     private static boolean hasFightingPokemon(ServerPlayer player) {
+        if (com.ascensionlib.Departures.gone(player)) return false;
         for (var pokemon : Cobblemon.INSTANCE.getStorage().getParty(player)) {
             if (!pokemon.isFainted()) return true;
         }
@@ -539,6 +542,15 @@ public final class GarrisonRuntime {
 
     /** How close a player comes to a boss that is a Pokemon before it battles them: it is several blocks wide. */
     private static final double BOSS_REACH = 9;
+
+    /** What a trainer says to a player who lost to it. Only time brings the next battle (it challenges again once {@link Garrison#REST_TICKS} are over), so every line says so. */
+    static String lossLine(boolean gate, Garrison.Rank rank) {
+        return switch (rank) {
+            case GRUNT -> gate ? "And stay away from the gate! Come back in a few minutes, and we go again." : "That is what you get. Want another round? Come back in a few minutes.";
+            case LIEUTENANT -> gate ? "The generator stays off. Heal your team, and try me again in a few minutes." : "Not good enough. Heal your team, and try me again in a few minutes.";
+            case HEAD -> gate ? "The ring stays open. Heal your team. In a few minutes I will face you again." : "The vault stays shut. Heal your team, and face me again in a few minutes.";
+        };
+    }
 
     private static void chase(Trainer t, ServerLevel level, long now) {
         var npc = t.npc;
@@ -714,6 +726,13 @@ public final class GarrisonRuntime {
     private static void onVictory(BattleVictoryEvent event) {
         try {
             startBreather(event);
+            for (var winner : event.getWinners()) {
+                if (!(winner instanceof NPCBattleActor npcActor)) continue;
+                var trainer = TRAINERS.get(npcActor.getNpc().getUUID());
+                if (trainer == null) continue;
+                for (var loser : event.getLosers())
+                    if (loser instanceof com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor<?> backed && backed.getEntity() instanceof ServerPlayer player) trainerWon(trainer, player);
+            }
             for (var loser : event.getLosers()) {
                 var npc = loser instanceof NPCBattleActor npcActor ? npcActor.getNpc().getUUID() : BossFight.npcOf(event.getBattle(), loser);
                 var trainer = npc == null ? null : TRAINERS.get(npc);
@@ -724,7 +743,7 @@ public final class GarrisonRuntime {
                 }
             }
         } catch (RuntimeException failure) {
-            LOG.error("Could not record a laboratory trainer's defeat", failure);
+            LOG.error("Could not settle a laboratory trainer's battle", failure);
         }
     }
 
@@ -738,6 +757,13 @@ public final class GarrisonRuntime {
             else if (actor instanceof com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor<?> backed && backed.getEntity() instanceof ServerPlayer player) players.add(player);
         }
         if (ours) for (var player : players) BATTLE_ENDED.put(player.getUUID(), player.level().getGameTime());
+    }
+
+    /** The rest starts at the end of the battle, as after a win: counted from its start, a long battle would be followed by the next at once. */
+    private static void trainerWon(Trainer trainer, ServerPlayer player) {
+        trainer.lastWith.put(player.getUUID(), player.level().getGameTime());
+        player.sendSystemMessage(Component.literal("[" + trainer.title() + "] ").withStyle(ChatFormatting.RED)
+                .append(Component.literal(lossLine(trainer.atGate(), trainer.rank)).withStyle(ChatFormatting.WHITE)));
     }
 
     private static void trainerBeaten(Trainer trainer, ServerPlayer player) {
