@@ -1,7 +1,7 @@
 """Generates the Abandoned Laboratory (the Meridian Research Annex) datapack data (docs/LABORATORY-DESIGN.md), and holds the piece and NBT code that
 all three laboratories use. The Annex's pieces are built in laboratory_annex.py; this file has its pools, structure, loot tables and guards.
 
-Writes, under ascensionlib/src/main/resources/data/ascensionlib/:
+Writes, under src/main/resources/data/ascensionlib/:
   structure/laboratory/*.nbt          room templates (gzip NBT, Minecraft 1.21.1, DataVersion 3955)
   worldgen/template_pool/laboratory/  jigsaw pools (start, hub, halls, rooms, core)
   worldgen/structure/laboratory.json, worldgen/structure_set/laboratory.json, worldgen/processor_list/laboratory_decay.json
@@ -26,7 +26,7 @@ if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from block_joins import joined  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ascensionlib", "src", "main", "resources", "data", "ascensionlib")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "data", "ascensionlib")
 DATA_VERSION = 3955  # Minecraft 1.21.1
 NS = "ascensionlib"
 SHAFT_DEPTH = 20                                     # laboratory_annex.YARD: the yard's floor over the bottom of the shaft

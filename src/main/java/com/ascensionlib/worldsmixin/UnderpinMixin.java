@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.worldgen.OpenGround;
 import net.minecraft.util.RandomSource;

@@ -13,7 +13,7 @@ import sys
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STRUCT = os.path.join(HERE, "..", "ascensionlib", "src", "main", "resources", "data", "ascensionlib", "structure", "laboratory")
+STRUCT = os.path.join(HERE, "..", "src", "main", "resources", "data", "ascensionlib", "structure", "laboratory")
 OUT = os.path.join(HERE, "..", "build", "laboratory-preview.png")
 
 POOLS = {"ascensionlib:laboratory/hub": [("hub", 1)], "ascensionlib:laboratory/halls": [("hall", 3), ("hall_webbed", 1)],

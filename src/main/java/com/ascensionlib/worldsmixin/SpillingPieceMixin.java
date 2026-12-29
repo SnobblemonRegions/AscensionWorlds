@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.worldgen.HabitatGuard;
 import net.minecraft.core.BlockPos;

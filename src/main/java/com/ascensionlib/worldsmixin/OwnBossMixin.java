@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.laboratory.BossFight;
 import net.minecraft.server.level.ServerPlayer;

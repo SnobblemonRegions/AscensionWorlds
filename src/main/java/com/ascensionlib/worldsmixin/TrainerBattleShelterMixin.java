@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.laboratory.GarrisonRuntime;
 import net.minecraft.world.entity.LivingEntity;

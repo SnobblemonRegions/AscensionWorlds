@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.laboratory.BossFight;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;

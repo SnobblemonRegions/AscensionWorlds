@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.laboratory.GarrisonRuntime;
 import com.cobblemon.mod.common.net.messages.server.BattleChallengePacket;

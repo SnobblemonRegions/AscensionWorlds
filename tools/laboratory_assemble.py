@@ -1,6 +1,6 @@
 """Assembles a big laboratory (the Deep Campus or the Security Lab) from the generated data the way Minecraft's jigsaw placer does, and checks it.
 
-Reads the pools, structure and templates straight from ascensionlib/src/main/resources/data/ascensionlib/ (so it checks what ships), places pieces
+Reads the pools, structure and templates straight from src/main/resources/data/ascensionlib/ (so it checks what ships), places pieces
 breadth-first from the start piece with random rotation, weighted pools, the pool's fallback when nothing fits, no overlaps, a size (depth) limit and
 the structure's max_distance_from_center, then reports: pieces, size, container counts, doorways left open to rock (an exit with no child), overlaps,
 the ladder's continuity, and anything the structure's own rules require. Pure Python.
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import laboratory_preview as lp  # noqa: E402  (NBT reader, rotation helpers, PNG writer)
 
-DATA = os.path.join(HERE, "..", "ascensionlib", "src", "main", "resources", "data", "ascensionlib")
+DATA = os.path.join(HERE, "..", "src", "main", "resources", "data", "ascensionlib")
 DIRS, OPP, CW = lp.DIRS, lp.OPP, lp.CW
 
 

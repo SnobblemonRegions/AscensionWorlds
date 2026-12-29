@@ -1,4 +1,4 @@
-package com.ascensionlib.mixin;
+package com.ascensionlib.worldsmixin;
 
 import com.ascensionlib.worldgen.OpenGround;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

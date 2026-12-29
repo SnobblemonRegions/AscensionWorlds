@@ -1,6 +1,6 @@
 """Generates the Abandoned Complex: the Meridian Resonance Institute's Deep Campus (docs/LABORATORY-DESIGN.md, "The Deep Campus").
 
-Writes, under ascensionlib/src/main/resources/data/ascensionlib/:
+Writes, under src/main/resources/data/ascensionlib/:
   structure/laboratory_complex/*.nbt         the pieces (gzip NBT, Minecraft 1.21.1)
   worldgen/template_pool/laboratory_complex/ jigsaw pools
   worldgen/structure/laboratory_complex.json, worldgen/structure_set/laboratory_complex.json

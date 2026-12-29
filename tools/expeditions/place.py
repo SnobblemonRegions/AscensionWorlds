@@ -13,7 +13,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "structures")]
 from nbt import Byte                                                   # noqa: E402
 import loot                                                            # noqa: E402
 
-RES = HERE.parents[1] / "ascensionlib/src/main/resources/data/ascensionlib"
+RES = HERE.parents[1] / "src/main/resources/data/ascensionlib"
 BULB = "waxed_copper_bulb[lit=true,powered=false]"
 SIDE = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
