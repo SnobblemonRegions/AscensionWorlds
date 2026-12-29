@@ -4,6 +4,7 @@ import com.ascensionlib.expedition.Expeditions.Site;
 import com.ascensionlib.expedition.Expeditions.Thing;
 import com.ascensionlib.laboratory.GarrisonRuntime;
 import com.ascensionlib.net.RateLimit;
+import com.ascensionlib.season.SeasonPlaces;
 import com.cobbleascend.domain.v1.Expedition;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,6 +73,7 @@ public final class ExpeditionRuntime {
     private ExpeditionRuntime() {}
 
     public static void register() {
+        Expeditions.all().forEach(expedition -> SeasonPlaces.exists(expedition.id()));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (var id : List.copyOf(GUESTS.keySet())) step(server.getPlayerList().getPlayer(id));
             if (server.getTickCount() % LOOK_EVERY != 0) return;
@@ -83,7 +85,7 @@ public final class ExpeditionRuntime {
                 }
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> leave(handler.getPlayer().getUUID()));
+        com.ascensionlib.Departures.onLeave((server, player) -> leave(player.getUUID()));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> GUESTS.clear());
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (!(player instanceof ServerPlayer user) || !(world instanceof ServerLevel level)) return InteractionResult.PASS;
@@ -168,6 +170,7 @@ public final class ExpeditionRuntime {
 
     private static void welcome(ServerPlayer player, Site site, ExpeditionRecords.Visit visit, ExpeditionRecords records) {
         var expedition = site.expedition();
+        SeasonPlaces.placeEntered(player, expedition.id());
         if (!visit.welcomed) {
             visit.welcomed = true;
             records.setDirty();
@@ -325,6 +328,7 @@ public final class ExpeditionRuntime {
             if (guest != null) guest.finale = true;
             else finale(player, site, visit);
             sound(player, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.0f);
+            SeasonPlaces.placeDone(player, site.expedition().id());
         }
         return true;
     }

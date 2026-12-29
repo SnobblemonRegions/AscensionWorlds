@@ -22,10 +22,27 @@ jobs:
         with:
           path: AscensionWorlds
 
-      # Built from source: the library is not on a public Maven. Its main must have the version gradle.properties asks for.
+      # A change that spans both repositories has a branch of the same name in each: build against that one, else against the library's main.
+      - name: Choose the AscensionLib branch
+        id: library
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          code=0
+          git ls-remote --exit-code https://github.com/SnobblemonRegions/AscensionLib "refs/heads/$BRANCH" || code=$?
+          case $code in
+            0) ref=$BRANCH ;;
+            2) ref=main ;;              # no such branch
+            *) exit "$code" ;;          # GitHub could not be asked: do not quietly test against another library
+          esac
+          echo "Building against AscensionLib $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      # Built from source: the library is not on a public Maven. That branch must have the version gradle.properties asks for.
       - uses: actions/checkout@v7
         with:
           repository: SnobblemonRegions/AscensionLib
+          ref: ${{ steps.library.outputs.ref }}
           path: AscensionLib
 
       - uses: actions/setup-java@v6
