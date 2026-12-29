@@ -15,6 +15,14 @@ def library = file(providers.gradleProperty('ascensionMaven').getOrElse('../mave
 if (!new File(library, "com/cobbleascend/ascensionlib/$ascensionlib_version").directory) {
     throw new GradleException("AscensionLib $ascensionlib_version is not in $library. Run `gradlew publishLibrary` in the AscensionLib checkout beside this one.")
 }
+// Loom keeps its remapped copy by version number alone, so a library published again under the same version would never be seen: drop the copy then.
+def published = new File(library, "com/cobbleascend/ascensionlib/$ascensionlib_version/ascensionlib-${ascensionlib_version}.jar")
+def seen = file('.gradle/ascensionlib.seen'), stamp = "$published ${published.length()} ${published.lastModified()}".toString()
+if (!seen.exists() || seen.text != stamp) {
+    delete '.gradle/loom-cache/remapped_mods/remapped/com/cobbleascend'
+    seen.parentFile.mkdirs()
+    seen.text = stamp
+}
 configurations { serverSimulatorRuntime }
 repositories {
     mavenCentral()
